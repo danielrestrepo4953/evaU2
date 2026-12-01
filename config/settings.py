@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'asignacionesApp',
     'clientesVehiculosApp',
     'repuestosApi',
+    'empleadosApi',
     'rest_framework',
     'drf_spectacular',
 ]
@@ -133,6 +134,8 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # Manejo seguro de errores: los errores inesperados responden JSON 500 sin detalles internos
+    'EXCEPTION_HANDLER': 'empleadosApi.manejador_errores.manejador_errores_api',
 }
 
 # Internationalization
