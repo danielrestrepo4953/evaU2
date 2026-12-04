@@ -7,6 +7,7 @@ from repuestosApi import views as api_vistas
 from usuarios import views as usuarios_views
 from repuestosApp import views as vista
 from compraRepuestosApp import api_views as compras_api
+from vehiculosApi import views as vehiculosApi_vista
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
@@ -41,6 +42,9 @@ urlpatterns = [
     path('api/', include('empleadosApi.urls')),
     path('api/compras/', compras_api.compra_lista, name='compras_lista'),
     path('api/compras/<int:pk>/', compras_api.compra_detalle, name='compras_detalle'),
+    path('api/vehiculos/', vehiculosApi_vista.vehiculos_list, name= 'api_vehiculos'),
+    path('api/vehiculos_lista', vehiculosApi_vista.vehiculos_listado, name= "vehiculos_lista_api"),
+    path('api/vehiculos_detalle/<int:pk>/', vehiculosApi_vista.vehiculo_detalle, name= "vehiculos_detalle_api"),
     # ruta documentacion de la API
     path('api/schema/',SpectacularAPIView.as_view(),name='schema'),
     path('api/swagger/',SpectacularSwaggerView.as_view(url_name='schema'),name='swagger-ui'),

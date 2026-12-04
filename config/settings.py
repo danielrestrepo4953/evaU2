@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'clientesVehiculosApp',
     'repuestosApi',
     'empleadosApi',
+    'vehiculosApi',
     'rest_framework',
     'drf_spectacular',
 ]
