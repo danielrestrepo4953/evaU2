@@ -2,11 +2,14 @@ from io import BytesIO
 import tempfile
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from clientesApp.models import Cliente
+from compraRepuestosApp.models import CompraRepuesto, DetalleCompra
 from .models import repuestos
 
 
@@ -16,6 +19,9 @@ class RepuestoCrudTests(TestCase):
         self.settings_override = override_settings(MEDIA_ROOT=self.media_directory.name)
         self.settings_override.enable()
         user = get_user_model().objects.create_user(username='usuario', password='clave-segura')
+        user.user_permissions.set(
+            Permission.objects.filter(content_type__app_label='repuestosApp')
+        )
         self.client.force_login(user)
 
     def tearDown(self):
@@ -57,3 +63,51 @@ class RepuestoCrudTests(TestCase):
         response = self.client.post(reverse('eliminar_repuesto', args=[repuesto.id]))
         self.assertRedirects(response, reverse('home_repuestos'))
         self.assertFalse(repuestos.objects.filter(id=repuesto.id).exists())
+
+    def test_usuario_autenticado_sin_permisos_no_puede_administrar_repuestos(self):
+        user = get_user_model().objects.create_user(
+            username='sin_permisos',
+            password='clave-segura',
+        )
+        repuesto = repuestos.objects.create(
+            codigo='REP-002',
+            nombre='Filtro',
+            precio=5000,
+            stock=2,
+            detalle='Filtro de prueba',
+        )
+        self.client.force_login(user)
+
+        self.assertEqual(self.client.get(reverse('home_repuestos')).status_code, 403)
+        self.assertEqual(self.client.get(reverse('crear_repuesto')).status_code, 403)
+        self.assertEqual(
+            self.client.get(reverse('editar_repuesto', args=[repuesto.pk])).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(reverse('eliminar_repuesto', args=[repuesto.pk])).status_code,
+            403,
+        )
+        self.assertEqual(self.client.get(reverse('exportar_repuestos_excel')).status_code, 403)
+
+    def test_no_elimina_repuesto_asociado_a_compra(self):
+        repuesto = repuestos.objects.create(
+            codigo='REP-003',
+            nombre='Bujía',
+            precio=5000,
+            stock=2,
+            detalle='Bujía de prueba',
+        )
+        cliente = Cliente.objects.create(nombre='Cliente de prueba')
+        compra = CompraRepuesto.objects.create(cliente=cliente, proveedor='Proveedor')
+        DetalleCompra.objects.create(
+            compra=compra,
+            repuesto=repuesto,
+            cantidad=1,
+            precio_unitario=5000,
+        )
+
+        respuesta = self.client.post(reverse('eliminar_repuesto', args=[repuesto.pk]), follow=True)
+
+        self.assertContains(respuesta, 'No se puede eliminar el repuesto')
+        self.assertTrue(repuestos.objects.filter(pk=repuesto.pk).exists())
