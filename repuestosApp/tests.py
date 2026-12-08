@@ -64,6 +64,26 @@ class RepuestoCrudTests(TestCase):
         self.assertRedirects(response, reverse('home_repuestos'))
         self.assertFalse(repuestos.objects.filter(id=repuesto.id).exists())
 
+    def test_exportar_repuestos_genera_pdf_valido(self):
+        repuestos.objects.create(
+            codigo='REP-004',
+            nombre='Filtro premium',
+            precio=12500,
+            stock=4,
+            detalle='Filtro <premium> & aceite',
+        )
+
+        response = self.client.get(reverse('exportar_repuestos_pdf'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
+        self.assertEqual(
+            response['Content-Disposition'],
+            'attachment; filename="repuestos.pdf"',
+        )
+        self.assertTrue(response.content.startswith(b'%PDF-'))
+        self.assertTrue(response.content.rstrip().endswith(b'%%EOF'))
+
     def test_usuario_autenticado_sin_permisos_no_puede_administrar_repuestos(self):
         user = get_user_model().objects.create_user(
             username='sin_permisos',
