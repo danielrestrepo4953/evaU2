@@ -6,6 +6,8 @@ from django.contrib import messages
 from django.db import transaction
 from reparacionesApp.forms import ReparacionForm, RepuestoUtilizadoFormSet
 from repuestosApp.models import repuestos
+from excel_utils import create_excel_report
+from pdf_utils import create_pdf_report
 
 # Create your views here.
 @login_required
@@ -21,6 +23,75 @@ def principal_reparaciones(request):
 
     }
     return render(request, 'reparaciones/inicio.html', datos)
+
+
+def _datos_reporte_reparaciones():
+    reparaciones = (
+        Reparacion.objects
+        .select_related('vehiculo')
+        .prefetch_related('repuestos_utilizados__repuesto')
+        .all()
+    )
+    headers = [
+        'ID',
+        'Fecha',
+        'Vehículo',
+        'Patente',
+        'Detalle de reparación',
+        'Repuestos y cantidades',
+    ]
+    rows = []
+    for reparacion in reparaciones:
+        repuestos_utilizados = [
+            (
+                f'{item.repuesto.nombre} ({item.repuesto.codigo}) '
+                f'x {item.cantidad}'
+            )
+            for item in reparacion.repuestos_utilizados.all()
+        ]
+        rows.append([
+            reparacion.id,
+            reparacion.fecha.strftime('%d/%m/%Y'),
+            (
+                f'{reparacion.vehiculo.marca} {reparacion.vehiculo.modelo} '
+                f'({reparacion.vehiculo.anio})'
+            ),
+            reparacion.vehiculo.patente,
+            reparacion.detalle,
+            '\n'.join(repuestos_utilizados) if repuestos_utilizados else 'Ninguno',
+        ])
+    return headers, rows
+
+
+@login_required
+@permission_required('reparacionesApp.view_reparacion', raise_exception=True)
+@permission_required('reparacionesApp.view_repuestoutilizado', raise_exception=True)
+def exportar_reparaciones_pdf(request):
+    headers, rows = _datos_reporte_reparaciones()
+    return create_pdf_report(
+        filename='reparaciones.pdf',
+        title='Reparaciones',
+        headers=headers,
+        rows=rows,
+        column_width_ratios=[0.45, 0.8, 1.5, 0.8, 2.4, 3.05],
+        landscape_page=True,
+        font_size=8,
+    )
+
+
+@login_required
+@permission_required('reparacionesApp.view_reparacion', raise_exception=True)
+@permission_required('reparacionesApp.view_repuestoutilizado', raise_exception=True)
+def exportar_reparaciones_excel(request):
+    headers, rows = _datos_reporte_reparaciones()
+    return create_excel_report(
+        filename='reparaciones.xlsx',
+        title='Reparaciones',
+        headers=headers,
+        rows=rows,
+        landscape_page=True,
+    )
+
 
 @login_required
 @permission_required('reparacionesApp.add_reparacion', raise_exception=True)

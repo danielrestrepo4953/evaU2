@@ -5,6 +5,8 @@ from django.contrib.auth import get_user_model
 from usuarios.forms import UsuarioCreationForm, UsuarioUpdateForm
 from django.contrib import messages
 from django import forms
+from excel_utils import create_excel_report
+from pdf_utils import create_pdf_report
 # Create your views here.
 @login_required
 @permission_required('auth.view_user', raise_exception=True)
@@ -12,6 +14,58 @@ def principal_usuarios(request):
     User = get_user_model()
     usuarios = User.objects.all().order_by('username')
     return render(request, 'usuarios/inicio.html', {'usuarios': usuarios})
+
+
+def _datos_reporte_usuarios():
+    User = get_user_model()
+    usuarios = User.objects.prefetch_related('groups').order_by('username')
+    headers = [
+        'Nombre de usuario',
+        'Correo electrónico',
+        'Estado',
+        'Grupo(s)',
+        'Fecha de creación',
+    ]
+    rows = []
+    for usuario in usuarios:
+        grupos = ', '.join(
+            usuario.groups.order_by('name').values_list('name', flat=True)
+        ) or 'Sin grupo'
+        rows.append([
+            usuario.username,
+            usuario.email or 'Sin correo registrado',
+            'Activo' if usuario.is_active else 'Inactivo',
+            grupos,
+            usuario.date_joined.strftime('%d/%m/%Y %H:%M'),
+        ])
+    return headers, rows
+
+
+@login_required
+@permission_required('auth.view_user', raise_exception=True)
+def exportar_usuarios_pdf(request):
+    headers, rows = _datos_reporte_usuarios()
+    return create_pdf_report(
+        filename='usuarios.pdf',
+        title='Usuarios',
+        headers=headers,
+        rows=rows,
+        column_width_ratios=[1.35, 1.8, 0.8, 1.5, 1.55],
+        font_size=8,
+    )
+
+
+@login_required
+@permission_required('auth.view_user', raise_exception=True)
+def exportar_usuarios_excel(request):
+    headers, rows = _datos_reporte_usuarios()
+    return create_excel_report(
+        filename='usuarios.xlsx',
+        title='Usuarios',
+        headers=headers,
+        rows=rows,
+    )
+
 
 @login_required
 @permission_required('auth.add_user', raise_exception=True)

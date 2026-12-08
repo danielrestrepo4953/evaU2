@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.urls import include, path
 from vehiculosApp import views
 from repuestosApi import views as api_vistas
+from reparacionesApp import views as reparaciones_views
 from usuarios import views as usuarios_views
 from repuestosApp import views as vista
 from empleadosApp import api_views as empleados_api
@@ -60,6 +61,12 @@ urlpatterns = [
     path('api/redoc/',SpectacularRedocView.as_view(url_name='schema'),name='redoc'),
     path('exportar_repuestos_excel/', vista.exportar_repuestos_excel, name= 'exportar_repuestos_excel'),
     path('exportar_repuestos_pdf/', vista.exportar_repuestos_pdf, name= 'exportar_repuestos_pdf'),
+    path('exportar_vehiculos_pdf/', views.exportar_vehiculos_pdf, name='exportar_vehiculos_pdf'),
+    path('exportar_reparaciones_pdf/', reparaciones_views.exportar_reparaciones_pdf, name='exportar_reparaciones_pdf'),
+    path('exportar_usuarios_pdf/', usuarios_views.exportar_usuarios_pdf, name='exportar_usuarios_pdf'),
+    path('exportar_vehiculos_excel/', views.exportar_vehiculos_excel, name='exportar_vehiculos_excel'),
+    path('exportar_reparaciones_excel/', reparaciones_views.exportar_reparaciones_excel, name='exportar_reparaciones_excel'),
+    path('exportar_usuarios_excel/', usuarios_views.exportar_usuarios_excel, name='exportar_usuarios_excel'),
     #rutas de autenticación JWT
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name= 'token_refresh'),
