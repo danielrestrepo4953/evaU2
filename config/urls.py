@@ -9,6 +9,7 @@ from repuestosApp import views as vista
 from empleadosApp import api_views as empleados_api
 from compraRepuestosApp import api_views as compras_api
 from vehiculosApi import views as vehiculosApi_vista
+from reparacionesApi import views as reparaciones_api
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
@@ -43,15 +44,23 @@ urlpatterns = [
     path('api/empleados/<int:pk>/', empleados_api.empleado_detalle, name='empleados_detalle'),
     path('api/compras/', compras_api.compra_lista, name='compras_lista'),
     path('api/compras/<int:pk>/', compras_api.compra_detalle, name='compras_detalle'),
-    path('api/vehiculos/', vehiculosApi_vista.vehiculos_list, name= 'api_vehiculos'),
+    path('api/vehiculos/estados/', vehiculosApi_vista.vehiculo_estados, name='vehiculos_estados_api'),
     path('api/vehiculos_lista', vehiculosApi_vista.vehiculos_listado, name= "vehiculos_lista_api"),
     path('api/vehiculos_detalle/<int:pk>/', vehiculosApi_vista.vehiculo_detalle, name= "vehiculos_detalle_api"),
+    path('api/usuarios/', include('usuariosApi.urls')),
+    path('api/reparaciones/', reparaciones_api.repuestos_vehiculo_lista, name= 'api_reparaciones'),
+    path(
+        'api/vehiculos/<int:vehiculo_id>/reparaciones/<int:reparacion_id>/',
+        reparaciones_api.repuestos_vehiculo_detalle,
+        name='api_reparacion_detalle',
+    ),
     # ruta documentacion de la API
     path('api/schema/',SpectacularAPIView.as_view(),name='schema'),
     path('api/swagger/',SpectacularSwaggerView.as_view(url_name='schema'),name='swagger-ui'),
     path('api/redoc/',SpectacularRedocView.as_view(url_name='schema'),name='redoc'),
     path('exportar_repuestos_excel/', vista.exportar_repuestos_excel, name= 'exportar_repuestos_excel'),
     path('exportar_repuestos_pdf/', vista.exportar_repuestos_pdf, name= 'exportar_repuestos_pdf'),
+    #rutas de autenticación JWT
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name= 'token_refresh'),
 ]
