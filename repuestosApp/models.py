@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinValueValidator
 from django.utils import timezone
 
 # Create your models here.
@@ -6,7 +7,11 @@ class repuestos(models.Model):
     codigo = models.CharField(max_length=10, verbose_name='codigo de los repuestos')
     nombre = models.CharField(max_length=100, verbose_name='nombre de los repuestos')
     precio = models.PositiveIntegerField(verbose_name='precio de los repuestos')
-    stock = models.IntegerField(default=0, verbose_name='stock de los repuestos')
+    stock = models.IntegerField(
+        default=0,
+        validators=[MinValueValidator(0)],
+        verbose_name='stock de los repuestos',
+    )
     detalle = models.CharField(max_length=200, verbose_name='detalle de los repuestos')
     imagen = models.ImageField(upload_to='images/repuestos/')
     creado = models.DateTimeField(default=timezone.now, verbose_name='fecha de creacion')

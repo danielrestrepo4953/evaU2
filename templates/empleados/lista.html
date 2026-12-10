@@ -12,6 +12,8 @@
         <a href="{% url 'registrar_empleado' %}" class="btn btn-success">Registrar empleado</a>
         {% endif %}
         <a href="{% url 'menu-principal' %}" class="btn btn-outline-primary">Volver al inicio</a>
+        <a href="{% url 'exportar_empleados_excel' %}" class="btn btn-secondary"><i class="bi bi-file-earmark-excel"></i> &nbsp;Exportar a Excel</a>
+        <a href="{% url 'exportar_empleados_pdf' %}" class="btn btn-outline-danger"><i class="bi bi-file-earmark-pdf"></i> &nbsp;Exportar a PDF</a>
     </div>
 </div>
 

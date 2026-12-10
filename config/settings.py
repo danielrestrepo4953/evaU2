@@ -52,6 +52,14 @@ INSTALLED_APPS = [
     'recuperarcontrasenaApp',
     'asignacionesApp',
     'clientesVehiculosApp',
+    'repuestosApi',
+    'empleadosApi',
+    'vehiculosApi',
+    'usuariosApi',
+    'clientesApi',
+    'rest_framework',
+    'drf_spectacular',
+    'reparacionesApi',
 ]
 
 MIDDLEWARE = [
@@ -142,6 +150,15 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+#Django REST Framework: se usa autenticacion JWT por defecto
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # Manejo seguro de errores: los errores inesperados responden JSON 500 sin detalles internos
+    'EXCEPTION_HANDLER': 'empleadosApi.manejador_errores.manejador_errores_api',
+}
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
@@ -175,5 +192,19 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    },
+}
+
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'API del taller mecánico',
+    'DESCRIPTION': 'API PARA LA GESTIÓN DEL TALLER',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'TAGS' : [{'name' : 'Vehículos', 'description' : 'Operaciones sobre vehiculos'}],
+    'COMPONENT_SPLIT_REQUEST': True,
+    'CONTACT': {
+        'name': 'Benjamin Avalos',
+        'email': 'avalosb784@gmail.com',
     },
 }

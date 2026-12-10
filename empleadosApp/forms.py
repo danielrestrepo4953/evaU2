@@ -1,13 +1,11 @@
 import re
 
 from django import forms
-from django.db.models import Value
-from django.db.models.functions import Replace, Upper
 from django.utils import timezone
 
 from empleadosApp.models import Empleado, DetalleEmpleado
+from empleadosApp.validaciones import normalizar_rut, rut_repetido
 
-PATRON_RUT = re.compile(r'^(\d{1,2})\.?(\d{3})\.?(\d{3})-?([\dkK])$')
 PATRON_NOMBRE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]+$")
 
 
@@ -23,22 +21,12 @@ class EmpleadoForm(forms.ModelForm):
         }
 
     def clean_rut(self):
-        rut = self.cleaned_data.get('rut', '').strip().replace(' ', '')
-        coincidencia = PATRON_RUT.match(rut)
-        if not coincidencia:
+        # Se guarda siempre con el mismo formato para que no se repitan RUT escritos distinto
+        rut_normalizado = normalizar_rut(self.cleaned_data.get('rut'))
+        if not rut_normalizado:
             raise forms.ValidationError("El RUT debe tener el formato 12.345.678-9 (o 12345678-9).")
 
-        # Se guarda siempre con el mismo formato para que no se repitan RUT escritos distinto
-        millones, miles, unidades, dv = coincidencia.groups()
-        rut_normalizado = f"{millones}.{miles}.{unidades}-{dv.upper()}"
-
-        # Los empleados antiguos pueden tener el RUT guardado sin puntos, por eso se compara sin ellos
-        repetido = (Empleado.objects
-                    .annotate(rut_sin_puntos=Upper(Replace('rut', Value('.'), Value(''))))
-                    .filter(rut_sin_puntos=rut_normalizado.replace('.', ''))
-                    .exclude(pk=self.instance.pk)
-                    .exists())
-        if repetido:
+        if rut_repetido(rut_normalizado, excluir_pk=self.instance.pk):
             raise forms.ValidationError("Ya existe un empleado registrado con este RUT.")
 
         return rut_normalizado
