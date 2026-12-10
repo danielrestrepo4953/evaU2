@@ -1,12 +1,6 @@
-from io import BytesIO
-import tempfile
-
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
 from django.urls import reverse
-from PIL import Image
 from rest_framework.test import APITestCase
 
 from clientesApp.models import Cliente
@@ -52,16 +46,23 @@ class RepuestosApiTests(APITestCase):
         self.assertIn('repuestos', respuesta.data)
         self.assertEqual(respuesta.data['repuestos'][0]['id'], self.repuesto.pk)
 
-    def test_administrador_recibe_campos_completos_incluyendo_fecha_creacion(self):
+    def test_administrador_recibe_campos_completos_sin_exponer_imagen(self):
         self.client.force_authenticate(user=self.admin)
 
         respuesta = self.client.get(self.detalle_url)
 
         self.assertEqual(respuesta.status_code, 200)
         self.assertIn('id', respuesta.data)
-        self.assertIn('imagen', respuesta.data)
+        self.assertNotIn('imagen', respuesta.data)
         self.assertIn('creado', respuesta.data)
         self.assertIn('detalle', respuesta.data)
+
+    def test_swagger_no_documenta_imagen_en_repuestos(self):
+        respuesta = self.client.get(reverse('schema'), {'format': 'json'})
+
+        self.assertEqual(respuesta.status_code, 200)
+        propiedades = respuesta.data['components']['schemas']['RepuestoAdmin']['properties']
+        self.assertNotIn('imagen', propiedades)
 
     def test_superusuario_recibe_perfil_administrador(self):
         superusuario = get_user_model().objects.create_superuser(
@@ -84,32 +85,24 @@ class RepuestosApiTests(APITestCase):
         self.assertEqual(respuesta.status_code, 403)
         self.assertFalse(repuestos.objects.filter(codigo='REP-002').exists())
 
-    def test_administrador_puede_crear_repuesto(self):
-        image_buffer = BytesIO()
-        Image.new('RGB', (1, 1)).save(image_buffer, format='PNG')
-        imagen = SimpleUploadedFile(
-            'repuesto.png',
-            image_buffer.getvalue(),
-            content_type='image/png',
-        )
+    def test_administrador_puede_crear_repuesto_sin_imagen(self):
         datos = {
             'codigo': 'REP-002',
             'nombre': 'Filtro',
             'detalle': 'Filtro de aceite',
             'precio': 7000,
             'stock': 5,
-            'imagen': imagen,
         }
 
-        with tempfile.TemporaryDirectory() as media_root:
-            with override_settings(MEDIA_ROOT=media_root):
-                self.client.force_authenticate(user=self.admin)
-                respuesta = self.client.post(self.api_url, datos, format='multipart')
+        self.client.force_authenticate(user=self.admin)
+        respuesta = self.client.post(self.api_url, datos, format='json')
 
         self.assertEqual(respuesta.status_code, 201)
         self.assertEqual(respuesta.data['codigo'], 'REP-002')
         self.assertIn('id', respuesta.data)
-        self.assertTrue(repuestos.objects.filter(codigo='REP-002').exists())
+        self.assertNotIn('imagen', respuesta.data)
+        repuesto_creado = repuestos.objects.get(codigo='REP-002')
+        self.assertEqual(repuesto_creado.imagen.name, 'images/repuestos/bujias.png')
 
     def test_administrador_puede_actualizar_y_eliminar(self):
         self.client.force_authenticate(user=self.admin)

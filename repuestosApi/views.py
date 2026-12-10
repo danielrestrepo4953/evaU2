@@ -38,7 +38,6 @@ EJEMPLO_REPUESTO = OpenApiExample(
         'detalle': 'Bujía de encendido',
         'precio': 5000,
         'stock': 12,
-        'imagen': 'bujia.png',
     },
 )
 EJEMPLO_REPUESTO_PUBLICO = OpenApiExample(
@@ -62,7 +61,6 @@ EJEMPLO_REPUESTO_ADMIN = OpenApiExample(
         'detalle': 'Bujía de encendido',
         'precio': 5000,
         'stock': 12,
-        'imagen': '/media/images/repuestos/bujia.png',
         'creado': '2026-12-07T10:00:00-03:00',
     },
 )
@@ -93,7 +91,6 @@ EJEMPLO_LISTA_ADMIN = OpenApiExample(
                 'detalle': 'Bujía de encendido',
                 'precio': 5000,
                 'stock': 12,
-                'imagen': '/media/images/repuestos/bujia.png',
                 'creado': '2026-12-07T10:00:00-03:00',
             },
         ],

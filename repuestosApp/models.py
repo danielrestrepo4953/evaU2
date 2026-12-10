@@ -13,7 +13,10 @@ class repuestos(models.Model):
         verbose_name='stock de los repuestos',
     )
     detalle = models.CharField(max_length=200, verbose_name='detalle de los repuestos')
-    imagen = models.ImageField(upload_to='images/repuestos/')
+    imagen = models.ImageField(
+        upload_to='images/repuestos/',
+        default='images/repuestos/bujias.png',
+    )
     creado = models.DateTimeField(default=timezone.now, verbose_name='fecha de creacion')
 
     def __str__(self):
