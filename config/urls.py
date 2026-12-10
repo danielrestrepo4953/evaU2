@@ -40,6 +40,10 @@ urlpatterns = [
     path('api/repuestos_detalle/<int:pk>/', api_vistas.repuesto_detalle, name= 'repuestos_detalle'),
     # API de empleados y asignaciones (empleadosApi)
     path('api/', include('empleadosApi.urls')),
+    # API de empleados y asignaciones (empleadosApi)
+    path('api/', include('empleadosApi.urls')),
+    # API de clientes y clientes-vehiculos (clientesApi)
+    path('api/', include('clientesApi.urls')),
     path('api/compras/', compras_api.compra_lista, name='compras_lista'),
     path('api/compras/<int:pk>/', compras_api.compra_detalle, name='compras_detalle'),
     path('api/vehiculos/', vehiculosApi_vista.vehiculos_list, name= 'api_vehiculos'),
