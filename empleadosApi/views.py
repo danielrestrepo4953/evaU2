@@ -1,5 +1,11 @@
 from django.db.models import ProtectedError, RestrictedError
-from drf_spectacular.utils import OpenApiExample, OpenApiParameter, OpenApiResponse, extend_schema
+from drf_spectacular.utils import (
+    OpenApiExample,
+    OpenApiParameter,
+    OpenApiResponse,
+    PolymorphicProxySerializer,
+    extend_schema,
+)
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -42,6 +48,20 @@ RESP_401 = OpenApiResponse(description='Token ausente, inválido o expirado.')
 RESP_403 = OpenApiResponse(description='El usuario no tiene permisos para esta operación.')
 RESP_404 = OpenApiResponse(description='Registro no encontrado.')
 RESP_400 = OpenApiResponse(description='Datos inválidos. Se indica el error por campo.')
+
+
+def empleado_segun_perfil(many=False):
+    """En Swagger la consulta de empleados muestra las dos respuestas posibles (oneOf):
+    la del Administrador (todos los campos) y la del perfil Usuario (solo campos públicos)."""
+    return PolymorphicProxySerializer(
+        component_name='EmpleadoSegunPerfil',
+        serializers=[EmpleadoAdminSerializer, EmpleadoPublicSerializer],
+        resource_type_field_name=None,
+        many=many,
+    )
+
+
+DESC_PERFIL = 'Administrador: todos los campos. Supervisor/Empleado: solo id, nombre, apellido y cargo.'
 
 EJEMPLO_EMPLEADO = OpenApiExample(
     'Crear empleado',
@@ -90,9 +110,9 @@ EJEMPLO_FINALIZAR = OpenApiExample(
     methods=['GET'],
     tags=['Empleados'],
     summary='Listar empleados',
-    description='Administrador: todos los campos. Supervisor/Empleado: solo campos públicos.',
+    description=DESC_PERFIL,
     parameters=[OpenApiParameter('q', str, description='Buscar por nombre, apellido o cargo.')],
-    responses={200: EmpleadoAdminSerializer(many=True), 401: RESP_401},
+    responses={200: OpenApiResponse(response=empleado_segun_perfil(many=True), description=DESC_PERFIL), 401: RESP_401},
     examples=[EJEMPLO_EMPLEADO_PUBLICO],
 )
 @extend_schema(
@@ -132,7 +152,8 @@ def empleado_lista(request):
     methods=['GET'],
     tags=['Empleados'],
     summary='Consultar un empleado',
-    responses={200: EmpleadoAdminSerializer, 401: RESP_401, 404: RESP_404},
+    description=DESC_PERFIL,
+    responses={200: OpenApiResponse(response=empleado_segun_perfil(), description=DESC_PERFIL), 401: RESP_401, 404: RESP_404},
 )
 @extend_schema(
     methods=['PUT'],

@@ -177,8 +177,8 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'CONTACT': {
-        'NAME': 'Benjamin Avalos',
-        'EMAIL': 'avalosb784@gmail.com',
+        'name': 'Benjamin Avalos',
+        'email': 'avalosb784@gmail.com',
     },
     'SECURITY': [{'Bearer': []}],
     'SECURITY_DEFINITIONS': {
