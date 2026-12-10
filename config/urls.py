@@ -32,6 +32,7 @@ urlpatterns = [
     path('usuarios/', include('usuarios.urls')),
     path('', views.menu_principal, name="menu-principal"),
     path('login/', include('usuarios.urls'), name="login"),
+    path('recuperar-contrasena/', include('recuperarcontrasenaApp.urls'), name='recuperar-contrasena'),
     path('reparaciones/', include('reparacionesApp.urls'), name='home_reparaciones'),
     path('asignaciones/', include('asignacionesApp.urls')),
     path('clientes-vehiculos/', include('clientesVehiculosApp.urls')),
