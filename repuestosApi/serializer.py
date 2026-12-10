@@ -12,5 +12,5 @@ class RepuestoPublicSerializer(serializers.ModelSerializer):
 class RepuestoAdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = repuestos
-        fields = ['id', 'codigo', 'nombre', 'detalle', 'precio', 'stock', 'imagen', 'creado']
+        fields = ['id', 'codigo', 'nombre', 'detalle', 'precio', 'stock', 'creado']
         read_only_fields = ['id', 'creado']
