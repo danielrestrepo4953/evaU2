@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema, OpenApiResponse
+from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
 
 from repuestosApp.models import repuestos
 from compraRepuestosApp.models import CompraRepuesto
@@ -37,12 +37,63 @@ def ajustar_stock(antes, despues):
 
 
 @extend_schema(
-    description='Lista o crea compras de repuestos.',
+    methods=['GET'],
+    description='Lista las compras de repuestos registradas.',
     responses={
         200: CompraRepuestoSerializer(many=True),
-        201: CompraRepuestoSerializer,
-        400: OpenApiResponse(description='Datos inválidos'),
+        401: OpenApiResponse(description='Autenticación requerida.'),
     },
+    examples=[
+        OpenApiExample(
+            name='Compras registradas',
+            value={
+                'id': 12,
+                'cliente': 3,
+                'proveedor': 'Repuestos del Sur',
+                'fecha': '2026-12-10',
+                'detalles': [
+                    {
+                        'repuesto': 7,
+                        'cantidad': 4,
+                        'precio_unitario': '12500.00',
+                    },
+                ],
+                'total': '50000.00',
+            },
+            response_only=True,
+            status_codes=['200'],
+        ),
+    ],
+)
+@extend_schema(
+    methods=['POST'],
+    description='Registra una compra de repuestos y actualiza el stock.',
+    request=CompraRepuestoSerializer,
+    responses={
+        201: CompraRepuestoSerializer,
+        400: OpenApiResponse(description='Datos inválidos.'),
+        401: OpenApiResponse(description='Autenticación requerida.'),
+        403: OpenApiResponse(
+            description='Solo un usuario del grupo Administrador puede registrar compras.'
+        ),
+    },
+    examples=[
+        OpenApiExample(
+            name='Registrar compra de repuestos',
+            value={
+                'cliente': 3,
+                'proveedor': 'Repuestos del Sur',
+                'detalles': [
+                    {
+                        'repuesto': 7,
+                        'cantidad': 4,
+                        'precio_unitario': '12500.00',
+                    },
+                ],
+            },
+            request_only=True,
+        ),
+    ],
 )
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])

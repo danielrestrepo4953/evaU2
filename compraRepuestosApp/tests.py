@@ -3,12 +3,55 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import Permission, User
 from django.db import DatabaseError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from drf_spectacular.generators import SchemaGenerator
 
 from clientesApp.models import Cliente
 from repuestosApp.models import repuestos
 from .models import CompraRepuesto, DetalleCompra
+
+
+class CompraApiSchemaTests(SimpleTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.schema = SchemaGenerator().get_schema(request=None, public=True)
+
+    def test_post_schema_exposes_editable_request_body_and_example(self):
+        operations = self.schema['paths']['/api/compras/']
+        post = operations['post']
+
+        self.assertIn('requestBody', post)
+        self.assertEqual(
+            post['requestBody']['content']['application/json']['examples'][
+                'RegistrarCompraDeRepuestos'
+            ]['value'],
+            {
+                'cliente': 3,
+                'proveedor': 'Repuestos del Sur',
+                'detalles': [
+                    {
+                        'repuesto': 7,
+                        'cantidad': 4,
+                        'precio_unitario': '12500.00',
+                    },
+                ],
+            },
+        )
+        self.assertEqual(sorted(post['responses']), ['201', '400', '401', '403'])
+
+    def test_get_has_read_only_response_example_without_request_body(self):
+        get = self.schema['paths']['/api/compras/']['get']
+
+        self.assertNotIn('requestBody', get)
+        self.assertEqual(sorted(get['responses']), ['200', '401'])
+        self.assertEqual(
+            get['responses']['200']['content']['application/json']['examples'][
+                'ComprasRegistradas'
+            ]['value'][0]['id'],
+            12,
+        )
 
 
 class CompraTests(TestCase):
