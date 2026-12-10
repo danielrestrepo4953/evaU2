@@ -22,9 +22,17 @@
 		<h1 class="display-6 fw-semibold mb-1">Usuarios de la aplicación</h1>
 		<p class="text-muted mb-0">Consulta las cuentas registradas y su estado actual.</p>
 	</div>
-	<a href="{% url 'crear_usuario' %}" class="btn btn-primary">
-		Crear usuario
-	</a>
+	<div class="d-flex flex-wrap gap-2">
+		<a href="{% url 'exportar_usuarios_excel' %}" class="btn btn-outline-success">
+			<i class="bi bi-file-earmark-excel"></i> &nbsp;Exportar a Excel
+		</a>
+		<a href="{% url 'exportar_usuarios_pdf' %}" class="btn btn-outline-danger">
+			<i class="bi bi-file-earmark-pdf"></i> &nbsp;Exportar a PDF
+		</a>
+		<a href="{% url 'crear_usuario' %}" class="btn btn-primary">
+			Crear usuario
+		</a>
+	</div>
 </div>
 
 <div class="card border-0 shadow-sm mb-4">

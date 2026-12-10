@@ -6,6 +6,7 @@ class RepuestoPublicSerializer(serializers.ModelSerializer):
     class Meta:
         model = repuestos
         fields = ['id', 'codigo', 'nombre', 'precio', 'stock']
+        fields = ['id', 'codigo', 'nombre', 'precio', 'stock']
 
 
 class RepuestoAdminSerializer(serializers.ModelSerializer):

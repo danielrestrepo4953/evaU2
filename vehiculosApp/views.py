@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from vehiculosApp.models import Vehiculo, Detalle
 from vehiculosApp.forms import VehiculoForm, DetalleForm, detalle_formset
+from excel_utils import create_excel_report
+from pdf_utils import create_pdf_report
 
 # Create your views here.
 @login_required
@@ -20,6 +22,64 @@ def menu_principal(request):
 def inicio_vehiculos(request):
     vehiculos = Vehiculo.objects.all()
     return render(request, 'vehiculos/inicio.html', {'vehiculos': vehiculos})
+
+
+def _datos_reporte_vehiculos():
+    vehiculos = Vehiculo.objects.select_related('detalle').all()
+    headers = ['ID', 'Vehículo', 'Patente', 'Registro', 'Detalle técnico']
+    rows = []
+    for vehiculo in vehiculos:
+        detalle = getattr(vehiculo, 'detalle', None)
+        if detalle is None:
+            detalle_tecnico = 'Sin detalle técnico registrado.'
+        else:
+            detalle_tecnico = '\n'.join([
+                f'Color: {detalle.color}',
+                f'Motor: {detalle.tipo_motor}',
+                f'Caja: {detalle.tipo_caja}',
+                f'Último servicio: {detalle.fecha_ultimo_servicio:%d/%m/%Y}',
+                f'Kilometraje: {detalle.kilometraje}',
+                f'Estado: {detalle.get_estado_display()}',
+                f'Creado: {detalle.creado:%d/%m/%Y %H:%M}' if detalle.creado else '',
+                f'Observaciones: {detalle.observaciones or "Sin observaciones"}',
+            ])
+        rows.append([
+            vehiculo.id,
+            f'{vehiculo.marca} {vehiculo.modelo} ({vehiculo.anio})',
+            vehiculo.patente,
+            vehiculo.creado.strftime('%d/%m/%Y %H:%M') if vehiculo.creado else '',
+            detalle_tecnico,
+        ])
+    return headers, rows
+
+
+@login_required
+@permission_required('vehiculosApp.view_vehiculo', raise_exception=True)
+def exportar_vehiculos_pdf(request):
+    headers, rows = _datos_reporte_vehiculos()
+    return create_pdf_report(
+        filename='vehiculos.pdf',
+        title='Vehículos',
+        headers=headers,
+        rows=rows,
+        column_width_ratios=[0.5, 1.8, 0.9, 1.1, 5.7],
+        landscape_page=True,
+        font_size=8,
+    )
+
+
+@login_required
+@permission_required('vehiculosApp.view_vehiculo', raise_exception=True)
+def exportar_vehiculos_excel(request):
+    headers, rows = _datos_reporte_vehiculos()
+    return create_excel_report(
+        filename='vehiculos.xlsx',
+        title='Vehículos',
+        headers=headers,
+        rows=rows,
+        landscape_page=True,
+    )
+
 
 @login_required
 @permission_required('vehiculosApp.view_detalle', raise_exception=True)

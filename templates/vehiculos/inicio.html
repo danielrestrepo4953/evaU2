@@ -11,7 +11,15 @@
         {% endif %}
         <h1 class="mb-0 display-6 fw-semibold">Vehículos registrados</h1>
     </div>
-    <a href="{% url 'menu-principal' %}" class="btn btn-outline-primary">Volver al inicio</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'exportar_vehiculos_excel' %}" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-excel"></i> &nbsp;Exportar a Excel
+        </a>
+        <a href="{% url 'exportar_vehiculos_pdf' %}" class="btn btn-outline-danger">
+            <i class="bi bi-file-earmark-pdf"></i> &nbsp;Exportar a PDF
+        </a>
+        <a href="{% url 'menu-principal' %}" class="btn btn-outline-primary">Volver al inicio</a>
+    </div>
 </div>
 
 <div class="row g-4">

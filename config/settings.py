@@ -54,9 +54,11 @@ INSTALLED_APPS = [
     'repuestosApi',
     'empleadosApi',
     'vehiculosApi',
+    'usuariosApi',
     'clientesApi',
     'rest_framework',
     'drf_spectacular',
+    'reparacionesApi',
 ]
 
 MIDDLEWARE = [
@@ -172,20 +174,14 @@ MAILERS = {
 
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'API Gestion de Repuestos',
-    'DESCRIPTION': 'API PARA LA ADMINISTRACION DE REPUESTOS.',
+    'TITLE': 'API del taller mecánico',
+    'DESCRIPTION': 'API PARA LA GESTIÓN DEL TALLER',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'TAGS' : [{'name' : 'Vehículos', 'description' : 'Operaciones sobre vehiculos'}],
+    'COMPONENT_SPLIT_REQUEST': True,
     'CONTACT': {
         'name': 'Benjamin Avalos',
         'email': 'avalosb784@gmail.com',
-    },
-    'SECURITY': [{'Bearer': []}],
-    'SECURITY_DEFINITIONS': {
-        'Bearer': {
-            'type': 'http',
-            'scheme': 'bearer',
-            'bearerFormat': 'JWT',
-        },
     },
 }
