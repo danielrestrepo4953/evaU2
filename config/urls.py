@@ -8,6 +8,7 @@ from usuarios import views as usuarios_views
 from repuestosApp import views as vista
 from compraRepuestosApp import api_views as compras_api
 from vehiculosApi import views as vehiculosApi_vista
+from empleadosApi import views as empleados_api
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
@@ -36,7 +37,11 @@ urlpatterns = [
     path('usuarios/', usuarios_views.principal_usuarios, name='inicio_usuarios'),
     path('dashboard/', include('dashboardApp.urls'), name='dashboard_inicio'),
     path('api/repuestos/', api_vistas.repuestos, name='api_repuestos'),
+    path('api/repuestos/<int:pk>/', api_vistas.repuesto_detalle, name='api_repuesto_detalle'),
     path('api/repuestos_lista/', api_vistas.repuesto_lista, name='repuestos_lista'),
+    path('api/repuestos_detalle/<int:pk>/', api_vistas.repuesto_detalle_legacy, name='repuestos_detalle'),
+    path('api/empleados/', empleados_api.empleado_lista, name='empleados_lista'),
+    path('api/empleados/<int:pk>/', empleados_api.empleado_detalle, name='empleados_detalle'),
     path('api/repuestos_detalle/<int:pk>/', api_vistas.repuesto_detalle, name= 'repuestos_detalle'),
     # API de empleados y asignaciones (empleadosApi)
     path('api/', include('empleadosApi.urls')),
